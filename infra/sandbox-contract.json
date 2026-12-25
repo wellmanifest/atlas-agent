@@ -1,0 +1,44 @@
+{
+  "schema": "wellmanifest.atlas-agent/sandbox-compose/v1",
+  "id": "atag-01-restricted-sandbox",
+  "composeFile": "compose.yaml",
+  "webrtcConfigFile": "infra/livekit.yaml",
+  "services": [
+    "webrtc",
+    "llm-fixture",
+    "atlas-agent",
+    "atlas-ui"
+  ],
+  "networks": {
+    "internal": "atlas_internal",
+    "loopbackUiOnly": "atlas_loopback",
+    "internalBlocksEgress": true,
+    "hostNetworkForbidden": true,
+    "publicBindForbidden": true
+  },
+  "securityInvariants": {
+    "readOnlyRootfs": true,
+    "capDropAll": true,
+    "noNewPrivileges": true,
+    "privilegedForbidden": true,
+    "dockerSockMountForbidden": true,
+    "committedSecretsForbidden": true,
+    "mutableImageTagsForbidden": true,
+    "pullPolicyNever": true
+  },
+  "atag01Invariants": {
+    "visibleParticipant": true,
+    "explicitAgentDisclosure": true,
+    "awaitLobby": true,
+    "bypassMfa": false,
+    "syntheticMediaFixture": true,
+    "stopCaptureOnConsentEnd": true,
+    "restartResumesStateVolume": "atlas_agent_state",
+    "duplicatePreventionLock": "/var/lib/atlas-agent/session.lock",
+    "unsupportedAdapterOutcome": "no_fit_urg",
+    "forwardSecretsToLlm": false
+  },
+  "executionAuthorized": false,
+  "liveRoomVerified": false,
+  "homeBoundaryNote": "Reference sandbox specification only; runtime images and live deployment belong in the owning product repository (HOME vs ADOPT)."
+}
