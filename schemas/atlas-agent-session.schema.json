@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://wellmanifest.com/schemas/atlas-agent-session/v1",
+  "title": "Wellmanifest Atlas Agent Meeting Session v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "sessionId",
+    "adapter",
+    "participant",
+    "consents",
+    "lobby",
+    "captureActive",
+    "llmConnection",
+    "status",
+    "urgGapId",
+    "logs",
+    "executionAuthorized"
+  ],
+  "properties": {
+    "schema": { "const": "wellmanifest.atlas-agent/session/v1" },
+    "sessionId": { "type": "string", "minLength": 1 },
+    "adapter": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "officialSupport", "roomUrl", "accessCodePresent", "accessCodeLogged"],
+      "properties": {
+        "kind": { "enum": ["livekit_webrtc", "official_adapter", "unsupported"] },
+        "officialSupport": { "type": "boolean" },
+        "roomUrl": { "type": "string", "minLength": 1 },
+        "accessCodePresent": { "type": "boolean" },
+        "accessCodeLogged": { "const": false }
+      }
+    },
+    "participant": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["identity", "visible", "role", "explicitAgentDisclosure"],
+      "properties": {
+        "identity": { "type": "string", "minLength": 1 },
+        "visible": { "const": true },
+        "role": { "enum": ["observer", "assistant", "presenter"] },
+        "explicitAgentDisclosure": { "const": true }
+      }
+    },
+    "consents": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["audio", "screen", "storage"],
+      "properties": {
+        "audio": { "type": "boolean" },
+        "screen": { "type": "boolean" },
+        "storage": { "type": "boolean" }
+      }
+    },
+    "lobby": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["awaitLobby", "bypassMfa"],
+      "properties": {
+        "awaitLobby": { "type": "boolean" },
+        "bypassMfa": { "const": false }
+      }
+    },
+    "captureActive": { "type": "boolean" },
+    "llmConnection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["enabled", "redactedCodes", "secretKeysForwarded"],
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "redactedCodes": { "const": true },
+        "secretKeysForwarded": { "const": false }
+      }
+    },
+    "status": { "enum": ["ready", "waiting_lobby", "no_fit", "human_gate", "stopped"] },
+    "urgGapId": { "type": ["string", "null"], "minLength": 1 },
+    "logs": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "executionAuthorized": { "const": false }
+  }
+}

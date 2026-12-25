@@ -1,0 +1,38 @@
+{
+  "schema": "wellmanifest.atlas-agent/session/v1",
+  "sessionId": "session-livekit-demo-01",
+  "adapter": {
+    "kind": "livekit_webrtc",
+    "officialSupport": true,
+    "roomUrl": "https://rtc.example.invalid/rooms/test-room",
+    "accessCodePresent": true,
+    "accessCodeLogged": false
+  },
+  "participant": {
+    "identity": "agent:atlas-visible",
+    "visible": true,
+    "role": "observer",
+    "explicitAgentDisclosure": true
+  },
+  "consents": {
+    "audio": true,
+    "screen": false,
+    "storage": false
+  },
+  "lobby": {
+    "awaitLobby": true,
+    "bypassMfa": false
+  },
+  "captureActive": true,
+  "llmConnection": {
+    "enabled": true,
+    "redactedCodes": true,
+    "secretKeysForwarded": false
+  },
+  "status": "waiting_lobby",
+  "urgGapId": null,
+  "logs": [
+    "joined room with redacted access code"
+  ],
+  "executionAuthorized": false
+}
