@@ -1,0 +1,117 @@
+name: atlas-agent-sandbox
+
+services:
+  webrtc:
+    build:
+      context: ${ATLAS_WEBRTC_BUILD_CONTEXT:?set owning product build context for WebRTC server}
+    pull_policy: never
+    command: ["--config", "/etc/livekit/livekit.yaml"]
+    restart: unless-stopped
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    tmpfs:
+      - /tmp
+    volumes:
+      - ./infra/livekit.yaml:/etc/livekit/livekit.yaml:ro
+    networks:
+      - atlas_internal
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:7880/ >/dev/null 2>&1 || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  llm-fixture:
+    build:
+      context: ${ATLAS_LLM_FIXTURE_BUILD_CONTEXT:?set owning product build context for offline LLM fixture}
+    pull_policy: never
+    restart: unless-stopped
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    tmpfs:
+      - /tmp
+    environment:
+      LLM_FIXTURE_MODE: deterministic-offline
+      LLM_REJECT_SECRET_FIELDS: "true"
+      LLM_ALLOW_EXTERNAL_EGRESS: "false"
+    networks:
+      - atlas_internal
+
+  atlas-agent:
+    build:
+      context: ${ATLAS_AGENT_BUILD_CONTEXT:?set owning product build context for Atlas Agent participant}
+    pull_policy: never
+    restart: unless-stopped
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    tmpfs:
+      - /tmp
+    depends_on:
+      - webrtc
+      - llm-fixture
+    environment:
+      ATLAS_ROOM_URL: ws://webrtc:7880
+      ATLAS_ROOM_NAME: ${ATLAS_TEST_ROOM:-isolated-test-room}
+      ATLAS_ROOM_ACCESS_CODE_FILE: /run/secrets/room_access_code
+      ATLAS_PARTICIPANT_VISIBLE: "true"
+      ATLAS_AGENT_DISCLOSURE: "true"
+      ATLAS_AWAIT_LOBBY: "true"
+      ATLAS_BYPASS_MFA: "false"
+      ATLAS_CONSENT_REQUIRED: "true"
+      ATLAS_STOP_CAPTURE_ON_CONSENT_END: "true"
+      ATLAS_SYNTHETIC_MEDIA_FIXTURE: "true"
+      ATLAS_STATE_DIR: /var/lib/atlas-agent
+      ATLAS_SINGLE_INSTANCE_LOCK: /var/lib/atlas-agent/session.lock
+      ATLAS_LLM_ENDPOINT: http://llm-fixture:8090
+      ATLAS_REDACT_CODES_AND_TOKENS: "true"
+      ATLAS_FORWARD_SECRETS_TO_LLM: "false"
+      ATLAS_UNSUPPORTED_ADAPTER_MODE: no_fit_urg
+      ATLAS_LIVEKIT_KEYS_FILE: /run/secrets/livekit_keys
+    volumes:
+      - atlas_agent_state:/var/lib/atlas-agent
+    networks:
+      - atlas_internal
+
+  atlas-ui:
+    build:
+      context: ${ATLAS_UI_BUILD_CONTEXT:?set owning product build context for Atlas UI}
+    pull_policy: never
+    restart: unless-stopped
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    tmpfs:
+      - /tmp
+    depends_on:
+      - webrtc
+      - atlas-agent
+    environment:
+      ATLAS_WEBRTC_URL: ws://webrtc:7880
+      ATLAS_SHOW_AGENT_DISCLOSURE: "true"
+      ATLAS_SHOW_URG_STATE: "true"
+      ATLAS_EXECUTION_AUTHORIZED: "false"
+    ports:
+      - "127.0.0.1:${ATLAS_UI_PORT:-8080}:8080"
+    networks:
+      - atlas_internal
+      - atlas_loopback
+
+networks:
+  atlas_internal:
+    internal: true
+  atlas_loopback:
+    driver: bridge
+
+volumes:
+  atlas_agent_state:
