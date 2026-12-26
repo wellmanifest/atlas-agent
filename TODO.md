@@ -8,6 +8,8 @@ each ticket carries the identifier given here.
 - [ ] Acceptance: LiveKit/WebRTC własny room, jawny agent, osobne zgody audio/screen/storage, połączenie z LLM, URG brak możliwości; inne platformy tylko z oficjalnym wspieranym adapterem, no-fit lub human-gate; nie zapisuj kodów w logu.
 - Priority: P1
 - Depends on: none
+- Contract: done (`schemas/atlas-agent-session.schema.json`, session v2). Open: the same rules shown with a real
+  participant in a live room, which is task `aa-02` of `prototypowanie/atlas-agent`.
 
 ## atag-01: Przygotuj Docker Compose: własny serwer WebRTC, widoczny uczestnik Atlas Agent, fixture LLM i UI Atlas, mocno ograniczony network.
 
