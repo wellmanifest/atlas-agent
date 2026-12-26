@@ -1,5 +1,5 @@
 {
-  "schema": "wellmanifest.atlas-agent/session/v1",
+  "schema": "wellmanifest.atlas-agent/session/v2",
   "sessionId": "session-livekit-demo-01",
   "adapter": {
     "kind": "livekit_webrtc",
@@ -20,16 +20,20 @@
     "storage": false
   },
   "lobby": {
-    "awaitLobby": true,
+    "awaitLobby": false,
     "bypassMfa": false
   },
-  "captureActive": true,
+  "capture": {
+    "audio": true,
+    "screen": false,
+    "storage": false
+  },
   "llmConnection": {
     "enabled": true,
     "redactedCodes": true,
     "secretKeysForwarded": false
   },
-  "status": "waiting_lobby",
+  "status": "ready",
   "urgGapId": null,
   "logs": [
     "joined room with redacted access code"
