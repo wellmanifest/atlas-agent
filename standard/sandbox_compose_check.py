@@ -47,11 +47,24 @@ def validate_rendered_sandbox(
         fail("ATAG-SBX-002", f"services mismatch: got={sorted(services)} expected={sorted(expected_services)}")
 
     networks = compose_doc.get("networks") or {}
-    internal_name = (contract.get("networks") or {}).get("internal")
+    net_cfg = contract.get("networks") or {}
+    internal_name = net_cfg.get("internal")
+    loopback_name = net_cfg.get("loopbackUiOnly")
     if not internal_name or (networks.get(internal_name) or {}).get("internal") is not True:
         fail("ATAG-SBX-003", f"network {internal_name!r} must set internal=true")
+    for net_name, net_def in sorted(networks.items()):
+        if net_name not in (internal_name, loopback_name) and (net_def or {}).get("internal") is not True:
+            fail("ATAG-SBX-003", f"unexpected non-internal network {net_name!r}")
 
     for name, svc in sorted(services.items()):
+        raw_nets = svc.get("networks")
+        svc_nets = set(raw_nets.keys()) if isinstance(raw_nets, dict) else set(raw_nets or [])
+        if not internal_name or internal_name not in svc_nets:
+            fail("ATAG-SBX-003", f"service {name} must join internal network {internal_name!r}")
+        allowed_nets = {internal_name} | ({loopback_name} if name == "atlas-ui" and loopback_name else set())
+        extra_nets = sorted(svc_nets - allowed_nets)
+        if extra_nets:
+            fail("ATAG-SBX-003", f"service {name} joins forbidden extra networks: {extra_nets}")
         if "image" in svc:
             fail("ATAG-SBX-004", f"service {name} must not declare mutable image tag")
         if svc.get("pull_policy") != "never":
@@ -60,6 +73,8 @@ def validate_rendered_sandbox(
             fail("ATAG-SBX-005", f"service {name} must set read_only=true")
         if svc.get("cap_drop") != ["ALL"]:
             fail("ATAG-SBX-005", f"service {name} must drop ALL capabilities")
+        if svc.get("cap_add"):
+            fail("ATAG-SBX-005", f"service {name} must not declare cap_add: {svc.get('cap_add')}")
         if "no-new-privileges:true" not in (svc.get("security_opt") or []):
             fail("ATAG-SBX-005", f"service {name} must set no-new-privileges:true")
         if svc.get("privileged") is True:
