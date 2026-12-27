@@ -1,5 +1,8 @@
 name: atlas-agent-sandbox
 
+# The key file has one line, "name: secret", and mode 0600; the code file has one line. ATLAS_RUNTIME_USER is the
+# uid:gid that owns both. The containers drop all capabilities, so even root could not read a file of another user.
+
 services:
   webrtc:
     build:
@@ -14,6 +17,9 @@ services:
       - ALL
     tmpfs:
       - /tmp
+    user: ${ATLAS_RUNTIME_USER:-10001:10001}
+    secrets:
+      - livekit_keys
     volumes:
       - ./infra/livekit.yaml:/etc/livekit/livekit.yaml:ro
     networks:
@@ -76,7 +82,12 @@ services:
       ATLAS_FORWARD_SECRETS_TO_LLM: "false"
       ATLAS_UNSUPPORTED_ADAPTER_MODE: no_fit_urg
       ATLAS_LIVEKIT_KEYS_FILE: /run/secrets/livekit_keys
+    user: ${ATLAS_RUNTIME_USER:-10001:10001}
+    secrets:
+      - livekit_keys
+      - room_access_code
     volumes:
+      # The image creates this directory writable for ATLAS_RUNTIME_USER.
       - atlas_agent_state:/var/lib/atlas-agent
     networks:
       - atlas_internal
@@ -110,8 +121,18 @@ services:
 networks:
   atlas_internal:
     internal: true
+  # Docker does not publish ports of an internal network, so the page has its own.
+  # Without masquerading it cannot reach the internet through it.
   atlas_loopback:
     driver: bridge
+    driver_opts:
+      com.docker.network.bridge.enable_ip_masquerade: "false"
+
+secrets:
+  livekit_keys:
+    file: ${ATLAS_LIVEKIT_KEYS_PATH:-/nonexistent/set-ATLAS_LIVEKIT_KEYS_PATH}
+  room_access_code:
+    file: ${ATLAS_ROOM_ACCESS_CODE_PATH:-/nonexistent/set-ATLAS_ROOM_ACCESS_CODE_PATH}
 
 volumes:
   atlas_agent_state:

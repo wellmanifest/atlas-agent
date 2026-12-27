@@ -14,7 +14,8 @@
     "loopbackUiOnly": "atlas_loopback",
     "internalBlocksEgress": true,
     "hostNetworkForbidden": true,
-    "publicBindForbidden": true
+    "publicBindForbidden": true,
+    "loopbackMasqueradeForbidden": true
   },
   "securityInvariants": {
     "readOnlyRootfs": true,
@@ -24,7 +25,8 @@
     "dockerSockMountForbidden": true,
     "committedSecretsForbidden": true,
     "mutableImageTagsForbidden": true,
-    "pullPolicyNever": true
+    "pullPolicyNever": true,
+    "secretFilesDeclared": true
   },
   "atag01Invariants": {
     "visibleParticipant": true,
