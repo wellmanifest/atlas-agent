@@ -6,6 +6,7 @@ from __future__ import annotations
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 from typing import Any
@@ -27,8 +28,12 @@ REQUIRED_ENV_BOOLS = {
 def validate_rendered_sandbox(
     compose_doc: dict[str, Any],
     contract: dict[str, Any],
+    webrtc_config: str = "",
 ) -> list[dict[str, str]]:
-    """Validate rendered Docker Compose JSON against atag-01 security invariants."""
+    """Validate rendered Docker Compose JSON against atag-01 security invariants.
+
+    ``webrtc_config`` is the text of infra/livekit.yaml; a secret file it names must be given to the service too.
+    """
     findings: list[dict[str, str]] = []
 
     def fail(code: str, detail: str) -> None:
@@ -56,7 +61,17 @@ def validate_rendered_sandbox(
         if net_name not in (internal_name, loopback_name) and (net_def or {}).get("internal") is not True:
             fail("ATAG-SBX-003", f"unexpected non-internal network {net_name!r}")
 
+    masquerade = ((networks.get(loopback_name) or {}).get("driver_opts") or {}).get("com.docker.network.bridge.enable_ip_masquerade")
+    if loopback_name in networks and str(masquerade).lower() != "false":
+        fail("ATAG-SBX-003", f"network {loopback_name!r} must disable masquerading, or its service reaches the internet")
+
+    declared = compose_doc.get("secrets") or {}
     for name, svc in sorted(services.items()):
+        given = {str(item.get("target") or item.get("source")).removeprefix("/run/secrets/") if isinstance(item, dict) else str(item)
+                 for item in svc.get("secrets") or [] if (item.get("source") if isinstance(item, dict) else item) in declared}
+        named = " ".join(str(value) for value in (svc.get("environment") or {}).values()) + (" " + webrtc_config if name == "webrtc" else "")
+        for missing in sorted(set(re.findall(r"/run/secrets/([\w.-]+)", named)) - given):
+            fail("ATAG-SBX-007", f"service {name} reads /run/secrets/{missing}, which the Compose file does not give it")
         raw_nets = svc.get("networks")
         svc_nets = set(raw_nets.keys()) if isinstance(raw_nets, dict) else set(raw_nets or [])
         if not internal_name or internal_name not in svc_nets:

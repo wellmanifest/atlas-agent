@@ -1,0 +1,5 @@
+# Only the roles of the shared fixture image. Everything else comes from compose.yaml.
+services:
+  llm-fixture: {command: ["llm"]}
+  atlas-agent: {command: ["agent"]}
+  atlas-ui: {command: ["ui"]}
