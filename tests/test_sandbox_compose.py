@@ -29,7 +29,8 @@ def _synthetic_compose() -> dict:
         return s
 
     return {
-        "networks": {"atlas_internal": {"internal": True}, "atlas_loopback": {"driver": "bridge"}},
+        "networks": {"atlas_internal": {"internal": True}, "atlas_loopback": {
+            "driver": "bridge", "driver_opts": {"com.docker.network.bridge.enable_ip_masquerade": "false"}}},
         "services": {
             "webrtc": _svc(),
             "llm-fixture": _svc(),
@@ -66,7 +67,23 @@ class SandboxComposeTests(unittest.TestCase):
         rendered = render_compose_json(ROOT)
         if rendered is None:
             self.skipTest("docker compose unavailable")
-        self.assertEqual(validate_rendered_sandbox(rendered, self.contract), [])
+        config = (ROOT / "infra/livekit.yaml").read_text(encoding="utf-8")
+        self.assertEqual(validate_rendered_sandbox(rendered, self.contract, config), [])
+
+    def test_rejects_a_secret_file_that_nobody_gives(self) -> None:
+        bad = _synthetic_compose()
+        bad["services"]["atlas-agent"]["environment"]["ATLAS_ROOM_ACCESS_CODE_FILE"] = "/run/secrets/room_access_code"
+        found = validate_rendered_sandbox(bad, self.contract, "key_file: /run/secrets/livekit_keys\n")
+        self.assertEqual([(f["code"], f["detail"].split()[1]) for f in found], [("ATAG-SBX-007", "atlas-agent"), ("ATAG-SBX-007", "webrtc")])
+        bad["secrets"] = {"livekit_keys": {"file": "k"}, "room_access_code": {"file": "c"}}
+        bad["services"]["webrtc"]["secrets"] = [{"source": "livekit_keys"}]
+        bad["services"]["atlas-agent"]["secrets"] = [{"source": "room_access_code", "target": "/run/secrets/room_access_code"}]
+        self.assertEqual(validate_rendered_sandbox(bad, self.contract, "key_file: /run/secrets/livekit_keys\n"), [])
+
+    def test_rejects_a_page_network_with_a_way_out(self) -> None:
+        bad = _synthetic_compose()
+        bad["networks"]["atlas_loopback"] = {"driver": "bridge"}
+        self.assertEqual({f["code"] for f in validate_rendered_sandbox(bad, self.contract)}, {"ATAG-SBX-003"})
 
     def test_rejects_public_bind_and_non_internal_network(self) -> None:
         bad = _synthetic_compose()

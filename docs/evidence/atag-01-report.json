@@ -1,0 +1,29 @@
+{
+  "schema": "wellmanifest.atlas-agent/sandbox-run/v1",
+  "checkedAt": "2026-12-28T07:41:02+00:00",
+  "docker": "29.1.3",
+  "passed": [
+    "the started Compose file meets the contract",
+    "the WebRTC server starts with its keys and is healthy",
+    "no service reaches the internet",
+    "the page opens on this computer only",
+    "the agent is visible and marked as a bot",
+    "the optional code is proved without sending it",
+    "it waits in the lobby and the server gives it no right to publish",
+    "after the host lets it in, it sends an invented picture and a text",
+    "when consent ends, the picture stops",
+    "the agent is visible and marked as a bot",
+    "the optional code is proved without sending it",
+    "it waits in the lobby and the server gives it no right to publish",
+    "a second agent refuses to start; a restart keeps the session, the ended consent and one agent",
+    "an address without an adapter gives a gap, not an attempt",
+    "the model gets only text; keys, code and tokens are not in the logs"
+  ],
+  "notChecked": [
+    "a real meeting service",
+    "MFA of a real service",
+    "real microphone, camera or screen",
+    "a real language model"
+  ],
+  "executionAuthorized": false
+}
