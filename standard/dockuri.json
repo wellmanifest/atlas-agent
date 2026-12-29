@@ -1,0 +1,188 @@
+{
+  "schema": "wellmanifest.dockuri/manifest/v1",
+  "app": "wellmanifest-atlas-agent",
+  "repository": "https://github.com/wellmanifest/atlas-agent",
+  "authority": "catalog_only_no_execution_grant",
+  "grants_execution_authority": false,
+  "operations": [
+    {
+      "id": "validate_atlas_agent_session",
+      "name": "validate_atlas_agent_session",
+      "uri": "proc://wellmanifest-atlas-agent/validate-session/v1",
+      "desc": "Validate a visible meeting participant session contract fail-closed without capturing media or granting authority.",
+      "effects": ["pure"],
+      "runtimeRef": "standard/atlas_agent_check.py:validate_session",
+      "tags": ["atlas-agent", "session", "validate"],
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["session"],
+        "properties": {
+          "session": {"type": "object"}
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["findings"],
+        "properties": {
+          "findings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["code", "detail"],
+              "properties": {
+                "code": {"type": "string"},
+                "detail": {"type": "string"}
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "check_atlas_agent_room_url",
+      "name": "check_atlas_agent_room_url",
+      "uri": "proc://wellmanifest-atlas-agent/check-room-url/v1",
+      "desc": "Check whether a meeting room URL may be recorded without embedding codes, credentials, or unencrypted external schemes.",
+      "effects": ["pure"],
+      "runtimeRef": "standard/atlas_agent_check.py:room_url_problem",
+      "tags": ["atlas-agent", "room-url", "validate"],
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["url"],
+        "properties": {
+          "url": {"type": "string"}
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["problem"],
+        "properties": {
+          "problem": {"type": ["string", "null"]}
+        }
+      }
+    },
+    {
+      "id": "validate_atlas_agent_adapter_matrix",
+      "name": "validate_atlas_agent_adapter_matrix",
+      "uri": "proc://wellmanifest-atlas-agent/validate-adapter-matrix/v1",
+      "desc": "Validate messenger and LLM adapter matrix entries fail-closed against official support and host rules.",
+      "effects": ["pure"],
+      "runtimeRef": "standard/adapter_matrix.py:validate_adapter_matrix",
+      "tags": ["atlas-agent", "adapter-matrix", "validate"],
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["matrix"],
+        "properties": {
+          "matrix": {"type": "object"}
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["findings"],
+        "properties": {
+          "findings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["code", "detail"],
+              "properties": {
+                "code": {"type": "string"},
+                "detail": {"type": "string"}
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "plan_atlas_agent_wizard_join",
+      "name": "plan_atlas_agent_wizard_join",
+      "uri": "proc://wellmanifest-atlas-agent/plan-wizard-join/v1",
+      "desc": "Compute a deterministic leak-free wizard join plan or no_fit with an URG gap without granting execution authority.",
+      "effects": ["pure"],
+      "runtimeRef": "standard/adapter_matrix.py:plan_wizard_join",
+      "tags": ["atlas-agent", "wizard", "join-plan"],
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["matrix", "request"],
+        "properties": {
+          "matrix": {"type": "object"},
+          "request": {"type": "object"}
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "schema",
+          "status",
+          "reason",
+          "adapterId",
+          "urgGapId",
+          "accessCodeLogged",
+          "leakFreeLogs",
+          "joinPromise",
+          "executionAuthorized"
+        ],
+        "properties": {
+          "schema": {"const": "wellmanifest.atlas-agent/join-plan/v1"},
+          "status": {"type": "string"},
+          "reason": {"type": "string"},
+          "adapterId": {"type": ["string", "null"]},
+          "urgGapId": {"type": ["string", "null"]},
+          "accessCodeLogged": {"const": false},
+          "leakFreeLogs": {"const": true},
+          "joinPromise": {"const": false},
+          "executionAuthorized": {"const": false}
+        }
+      }
+    },
+    {
+      "id": "validate_atlas_agent_rendered_sandbox",
+      "name": "validate_atlas_agent_rendered_sandbox",
+      "uri": "proc://wellmanifest-atlas-agent/validate-rendered-sandbox/v1",
+      "desc": "Validate a rendered Docker Compose sandbox JSON against atag-01 network, secret, and non-execution invariants.",
+      "effects": ["pure"],
+      "runtimeRef": "standard/sandbox_compose_check.py:validate_rendered_sandbox",
+      "tags": ["atlas-agent", "sandbox", "compose", "validate"],
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["compose_doc", "contract"],
+        "properties": {
+          "compose_doc": {"type": "object"},
+          "contract": {"type": "object"},
+          "webrtc_config": {"type": "string"}
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["findings"],
+        "properties": {
+          "findings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["code", "detail"],
+              "properties": {
+                "code": {"type": "string"},
+                "detail": {"type": "string"}
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}
